@@ -182,6 +182,7 @@ bool GameField::removeUnitInPosition(int x, int y) {
 
 	for (auto it = units_on_field.begin(); it != units_on_field.end(); it++) {
 		if ((*it)->x() == x && (*it)->y() == y) {
+			(*it)->notifyDestroyed();
 			units_on_field.erase(it);
 			return true;
 		}
@@ -225,29 +226,11 @@ int GameField::getIdByPosition(int x, int y) {
 
 bool GameField::moveUnit(int from_x, int from_y, int to_x, int to_y) {
 
-
-	if (!inBounds(to_x, to_y)) return false;
-	if (!inBounds(from_x, from_y)) return false;
-	if (!isCellFree(to_x, to_y)) return false;
-	int dist = range(from_x, from_y, to_x, to_y);
-	if (dist != 1) return false;
-
-	Unit* u = whoInPosition(from_x, from_y);
+	Unit* u = whoInPosition(to_x, to_y);
 	if (!u) return false;
-
-	const auto ter = getTerrain(to_x, to_y);
-	if (!ter) return false;
-
-	int move_cost = ter->tryEnter(u->unitType(), u->isFlying());
-	if (move_cost == 0) return false;
-
-	if (move_cost > u->getMoveSpeed().curMs()) return false;
-	u->setPosition(to_x, to_y);
-	u->wasteMovement(move_cost);
 
 	applyTileEffects(*u);
 	if (!u->isAlive()) { removeUnitInPosition(to_x, to_y); return true; }
-
 
 	if (NeutralObjects* obj = neutralObjectAt(to_x, to_y)) {
 		if (obj->trigerType() == TrigerType::onEnter) {
@@ -257,7 +240,6 @@ bool GameField::moveUnit(int from_x, int from_y, int to_x, int to_y) {
 		}
 
 	}
-
 	return true;
 
 }
@@ -269,11 +251,6 @@ int GameField::generateRandomNumber1_100() {
 }
 
 bool GameField::attackUnit(Unit& attacker, Unit& target) {
-	if (!attacker.isAlive()) return false;
-	if (attacker.haveProhibitions()) return false;
-	int dist = range(attacker.x(), attacker.y(), target.x(), target.y());
-	if (dist > attacker.getAttack().attackRange()) return false;
-	if (generateRandomNumber1_100() <= target.getEvasion().baseEvasion() + getTerrain(target.x(),target.y())->getEvasionBonus(dist)) return false;
 	attacker.attackUnit(target);
 	if (!target.isAlive()) {
 		removeUnitInPosition(target.x(), target.y());
@@ -283,45 +260,40 @@ bool GameField::attackUnit(Unit& attacker, Unit& target) {
 
 
 bool GameField::healUnitAt(int healer_x, int healer_y, int target_x, int target_y) {
+
 	Unit* healerUnit = whoInPosition(healer_x, healer_y);
 	Unit* target = whoInPosition(target_x, target_y);
-	if (!healerUnit || !target) return false;
-	if (!healerUnit->isAlive()) return false;
-	if (healerUnit->haveProhibitions()) return false;
 
 	auto* healer = dynamic_cast<CanHeal*>(healerUnit);
 	if (!healer) return false;  
-
-	if (range(healer_x, healer_y, target_x, target_y) > healer->healRange()) return false;
 
 	healer->heal(*target);
 	return true;
 }
 
 bool GameField::hexUnitAt(int hexer_x, int hexer_y, int target_x, int target_y) {
+
 	Unit* hexerUnit = whoInPosition(hexer_x, hexer_y);
 	Unit* target = whoInPosition(target_x, target_y);
-	if (!hexerUnit || !target) return false;
-	if (!hexerUnit->isAlive()) return false;
-	if (hexerUnit->haveProhibitions()) return false;
 
 	auto* hexer = dynamic_cast<CanHex*>(hexerUnit);
-	if (!hexer) return false; 
-
-	if (range(hexer_x, hexer_y, target_x, target_y) > hexer->hexRange()) return false;
 
 	hexer->hex(*target);
 	return true;
 }
 
 bool GameField::addBase(std::unique_ptr<Base> base, int x, int y){
-	if (!base || !inBounds(x, y)) return false;
+	if (!base || !inBounds(x, y) || !isCellFree(x, y)) return false;
 	base->setPosition(x, y);
 	bases_.push_back(std::move(base));
 	return true;
 }
 
 const std::vector<std::unique_ptr<Base>>& GameField::getBases() const {
+	return bases_;
+}
+
+std::vector<std::unique_ptr<Base>>& GameField::getBases() {
 	return bases_;
 }
 
@@ -383,6 +355,13 @@ const Building* GameField::buildingAt(int x, int y) const {
 	return nullptr;
 }
 
+const Base* GameField::baseAt(int x, int y) const {
+	for (auto& b : bases_) {
+		if (b->x() == x && b->y() == y) return b.get();
+	}
+	return nullptr;
+}
+
 bool GameField::removeNeutralObjectAt(int x, int y) {
 	for (auto it = neutral_objects_.begin(); it != neutral_objects_.end(); ++it) {
 		if ((*it)->x() == x && (*it)->y() == y) {
@@ -411,13 +390,11 @@ const NeutralObjects* GameField::neutralObjectAt(int x, int y) const {
 
 
 bool GameField::interactWithObjectAt(int x, int y) {
+
 	Unit* u = whoInPosition(x, y);
-	if (!u) return false;
 
 	NeutralObjects* obj = neutralObjectAt(x, y);
 	if (!obj || obj->trigerType() != TrigerType::onCommand) return false;
-
-	if (range(x, y, obj->x(), obj->y()) != 0) return false;
 
 	obj->applyTo(*u);
 

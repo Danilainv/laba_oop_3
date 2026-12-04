@@ -125,11 +125,7 @@ public:
 
 	void takeDamage(int taken_damage, DamageType type);
 
-	void onUnitCreated(Unit& u) override;
-
 	void onUnitDestroyed(Unit& u) override;
-
-	void onUnitGetDamage(Unit& u) override;
 
 	void addWood(int kolvo) {
 		base_resources.addWood(kolvo);

@@ -109,6 +109,8 @@ class GameField {
 
 		const std::vector<std::unique_ptr<Base>>& getBases() const;
 
+		std::vector<std::unique_ptr<Base>>& getBases();
+
 		const Terrain* getTerrain(int x, int y) const;
 
 		Terrain* getTerrain(int x, int y);
@@ -130,6 +132,8 @@ class GameField {
 		const NeutralObjects* neutralObjectAt(int x, int y) const;
 
 		const Building* buildingAt(int x, int y) const;
+
+		const Base* baseAt(int x, int y) const;
 
 		bool interactWithObjectAt(int unit_x, int unit_y);
 

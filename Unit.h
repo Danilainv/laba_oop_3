@@ -278,11 +278,6 @@ class Unit {
             observers.erase(it);
         }
 
-        void notifyCreated() {
-            for (auto& o : observers) {
-                o->onUnitCreated(*this);
-            }
-        }
 
         void notifyDestroyed() {
             for (auto& o : observers) {
@@ -290,9 +285,4 @@ class Unit {
             }
         }
 
-        void notifyGetDamage() {
-            for (auto& o : observers) {
-                o->onUnitGetDamage(*this);
-            }
-        }
 };

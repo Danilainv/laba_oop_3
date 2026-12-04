@@ -17,7 +17,7 @@ public:
 
     CommandResult execute(GameFacade& facade) override {
         bool poidet = facade.createUnit(type_, x_, y_);
-        return { poidet, poidet? "" : "create failed" };
+        return { poidet, poidet? "" : "" };
     }
 
     std::string name() const override { return "create unit"; }
@@ -26,7 +26,7 @@ public:
 
 class BuildCommand : public Command {
 
-    const std::string& type_;
+    std::string type_;
     int x_, y_;
 
 public:
@@ -38,7 +38,7 @@ public:
     CommandResult execute(GameFacade& facade) override {
 
         bool poidet = facade.build(type_, x_, y_);
-        return { poidet, poidet ? "" : "build failed" };
+        return { poidet, poidet ? "" : "" };
 
     }
 
@@ -48,7 +48,7 @@ public:
 
 class ResearchCommand : public Command {
 
-    const std::string& type_;
+    std::string type_;
 
 public:
 
@@ -59,7 +59,7 @@ public:
     CommandResult execute(GameFacade& facade) override {
 
         bool poidet = facade.research(type_);
-        return { poidet, poidet ? "" : "research failed" };
+        return { poidet, poidet ? "" : "" };
 
     }
 
@@ -82,7 +82,7 @@ public:
     CommandResult execute(GameFacade& facade) override {
 
         bool poidet = facade.moveUnit(id_, x_, y_);
-        return { poidet, poidet ? "" : "move failed" };
+        return { poidet, poidet ? "" : "" };
 
     }
 
@@ -105,7 +105,7 @@ public:
     CommandResult execute(GameFacade& facade) override {
 
         bool poidet = facade.attackUnit(attacker_id_, target_id_);
-        return { poidet, poidet ? "" : "attack failed" };
+        return { poidet, poidet ? "" : "" };
 
     }
 
@@ -128,7 +128,7 @@ public:
     CommandResult execute(GameFacade& facade) override {
 
         bool poidet = facade.healUnit(healer_id_, target_id_);
-        return { poidet, poidet ? "" : "heal failed" };
+        return { poidet, poidet ? "" : "" };
 
     }
 
@@ -151,7 +151,7 @@ public:
     CommandResult execute(GameFacade& facade) override {
 
         bool poidet = facade.hexUnit(hexer_id_, target_id_);
-        return { poidet, poidet ? "" : "hex failed" };
+        return { poidet, poidet ? "" : "" };
 
     }
 
@@ -173,7 +173,7 @@ public:
     CommandResult execute(GameFacade& facade) override {
 
         bool poidet = facade.interactWithObject(id_);
-        return { poidet, poidet ? "" : "interact with object failed" };
+        return { poidet, poidet ? "" : "" };
 
     }
 

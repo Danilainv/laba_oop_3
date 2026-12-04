@@ -4,7 +4,7 @@
 #include "Commands.h"
 #include <sstream>
 #include <array>
-
+#include <algorithm>
 
 inline std::array <std::string, 8> unit_names = {
 "Knight",
@@ -30,7 +30,11 @@ struct checkName {
 
 };
 
-checkName check(const std::string& type) {
+inline int moi_min(int a, int b) {
+	return (a > b) ? b : a;
+}
+
+inline checkName check(const std::string& type) {
 	for (const auto& s : unit_names) {
 		if (s == type) return { true, "" };
 	}
@@ -38,7 +42,7 @@ checkName check(const std::string& type) {
 		int diff = std::abs(static_cast<int>(s.length()) - static_cast<int>(type.length()));
 		if (diff > 2) continue;
 		int fail = diff;
-		std::size_t n = min(s.length(), type.length());
+		std::size_t n =  moi_min(s.length(), type.length());
 		for (std::size_t i = 0; i < n; ++i) if (s[i] != type[i]) ++fail;
 		if (fail <= 2) return { false, s };
 	}
@@ -158,6 +162,8 @@ public:
 			return nullptr;
 		}
 
+		name = "research" + name;
+
 		return std::make_unique<ResearchCommand>(name);
 	}
 };
@@ -181,7 +187,7 @@ public:
 
 		int u;
 		if (sscanf_s((id).c_str(), "%d", &u) != 1) {
-			std::cerr << "Error: invalid ids\n";
+			std::cerr << "Error: invalid id\n";
 			return nullptr;
 		}
 
@@ -347,5 +353,37 @@ public:
 		iss >> w1 >> w2;
 
 		return std::make_unique<FieldViewCommand>();
+	}
+};
+
+class HelpHendler : public CommandHehehehendler {
+public:
+	std::unique_ptr<Command> hendle(const std::string& line) override {
+		if (line == "help") {
+			std::cout <<
+				"  create unit <type> at <x>,<y>\n"
+				"  move unit <id> to <x>,<y>\n"
+				"  attack unit <id> target <id>\n"
+				"  heal unit <id> target <id> \n"
+				"  hex unit <id> target <id>  \n"
+				"  interact with object <id> \n"
+				"  unit info <id>  \n"
+				"  build <type> at <x>,<y>  \n"
+				"  research <name>  \n"
+				"  base info \n"
+				"  field view \n"
+				"  help     \n"
+				"  quit / exit   \n";
+			return nullptr;
+		}
+		return next_ ? next_->hendle(line) : nullptr;
+	}
+};
+
+class UnknownCommandHendler : public CommandHehehehendler {
+public:
+	std::unique_ptr<Command> hendle(const std::string& line) override {
+		std::cout << "Unknown command\n";
+		return nullptr;
 	}
 };

@@ -35,6 +35,7 @@ Base::Base(Base&& other) noexcept :
 	max_units(other.max_units),
 	base_resources(other.base_resources),
 	alive_units(std::move(other.alive_units)),
+	researched_(std::move(other.researched_)),
 	dead_units(std::move(other.dead_units)),
 	pos_x(other.pos_x), pos_y(other.pos_y) {
 	other.base_armor_eff = 0;
@@ -51,6 +52,7 @@ void Base::swap(Base& other) noexcept {
 	std::swap(pos_x, other.pos_x);
 	std::swap(pos_y, other.pos_y);
 	alive_units.swap(other.alive_units);
+	researched_.swap(other.researched_);
 	dead_units.swap(other.dead_units);
 }
 
@@ -70,6 +72,7 @@ Base& Base::operator=(Base&& other) noexcept {
 		base_resources = other.base_resources;
 		alive_units = std::move(other.alive_units);
 		dead_units = std::move(other.dead_units);
+		researched_ = std::move(other.researched_);
 		other.base_armor_eff = 0;
 		other.max_units = 0;
 		other.pos_x = 0;
@@ -130,8 +133,8 @@ std::unique_ptr<Building> Base::build(const std::string& type, int x, int y) {
 
 	std::unique_ptr<Building> b;
 
-	if (type == "barrack" and researched("researchBarrack")) { cost_wood = 15; cost_metal = 20; b = std::make_unique<Barrack>(x, y); }
-	else if (type == "wall") { cost_wood = 5; cost_metal = 1; b = std::make_unique<Wall>(x, y); }
+	if (type == "Barrack" and researched("researchBarrack")) { cost_wood = 15; cost_metal = 20; b = std::make_unique<Barrack>(x, y); }
+	else if (type == "Wall") { cost_wood = 5; cost_metal = 1; b = std::make_unique<Wall>(x, y); }
 	else return nullptr;
 
 	if (wood() < cost_wood || metal() < cost_metal) return nullptr;
@@ -154,10 +157,6 @@ void Base::takeDamage(int taken_damage, DamageType type) {
 	else base_hp.decrease(taken_damage * (100 - base_armor_eff) / 100 / 2);
 }
 
-void Base::onUnitCreated(Unit& u) {
-
-}
-
 
 void Base::onUnitDestroyed(Unit& u) {
 
@@ -166,10 +165,6 @@ void Base::onUnitDestroyed(Unit& u) {
 	dead_units.push_back(u.clone());
 	u.detachObserver(this);
 	alive_units.erase(it);
-
-}
-
-void Base::onUnitGetDamage(Unit& u) {
 
 }
 

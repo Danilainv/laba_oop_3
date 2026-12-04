@@ -1,0 +1,20 @@
+#pragma once
+
+class Evasion {
+
+	int base_evasion;
+
+
+
+public:
+
+	Evasion(int base = 0)
+		: base_evasion(base){
+		if (this->base_evasion < 0) this->base_evasion = 0;
+	}
+
+	int baseEvasion() const {
+		return base_evasion;
+	}
+
+};
